@@ -1,0 +1,118 @@
+#include <iostream>
+using namespace std;
+class LibraryBook {
+private:
+    int bookId;
+    char bookTitle[100];
+    char authorName[100];
+    int numberOfCopies;
+    float price;
+    static int totalBookRecords;
+    static void copyChars(char* dest, const char* src, int maxLen) {
+        int i = 0;
+        while (i < maxLen - 1 && src[i] != '\0') {
+            dest[i] = src[i];
+            i++;
+        }
+        dest[i] = '\0';
+    }
+public:
+    LibraryBook() {
+        bookId = 0;
+        bookTitle[0] = '\0';
+        authorName[0] = '\0';
+        numberOfCopies = 0;
+        price = 0.0f;
+        totalBookRecords++;
+    }
+    LibraryBook(int id, const char title[], const char author[], int copies, float bookPrice) {
+        bookId = id;
+        copyChars(bookTitle, title, 100);
+        copyChars(authorName, author, 100);
+        numberOfCopies = copies;
+        price = bookPrice;
+        totalBookRecords++;
+    }
+    LibraryBook(const LibraryBook& other) {
+        bookId = other.bookId;
+        copyChars(bookTitle, other.bookTitle, 100);
+        copyChars(authorName, other.authorName, 100);
+        numberOfCopies = other.numberOfCopies;
+        price = other.price;
+        totalBookRecords++;
+    }
+    void inputDetails() {
+        cout << "Enter Book ID: ";
+        cin >> bookId;
+        cin.ignore();
+        cout << "Enter Book Title: ";
+        cin.getline(bookTitle, 100);
+        cout << "Enter Author Name: ";
+        cin.getline(authorName, 100);
+        cout << "Enter Number of Copies: ";
+        cin >> numberOfCopies;
+        cout << "Enter Price: ";
+        cin >> price;
+    }
+    void displayDetails() const;
+    float getTotalValue() const {
+        return numberOfCopies * price;
+    }
+    const float* getPricePtr() const {
+        return &price;
+    }
+    void updateCopies(int& newCopies) {
+        numberOfCopies = newCopies;
+    }
+    int getTitleLength() const {
+        int len = 0;
+        while (bookTitle[len] != '\0') {
+            len++;
+        }
+        return len;
+    }
+    static int getTotalBookRecords() {
+        return totalBookRecords;
+    }
+};
+int LibraryBook::totalBookRecords = 0;
+void LibraryBook::displayDetails() const {
+    cout << "Book ID: " << bookId
+         << " | Title: " << bookTitle
+         << " | Author: " << authorName
+         << " | Copies: " << numberOfCopies
+         << " | Price: " << price
+         << " | Value: " << getTotalValue() << endl;
+}
+int main() {
+    const int SIZE = 3;
+    LibraryBook books[SIZE];
+    cout << "--- Enter Details for " << SIZE << " Books ---\n";
+    for (int i = 0; i < SIZE; i++) {
+        cout << "\nBook " << (i + 1) << ":\n";
+        books[i].inputDetails();
+    }
+    cout << "\n--- All Book Details ---\n";
+    float totalLibraryValue = 0.0f;
+    for (int i = 0; i < SIZE; i++) {
+        books[i].displayDetails();
+        totalLibraryValue += books[i].getTotalValue();
+    }
+    cout << "\nTotal Value of All Books: " << totalLibraryValue << endl;
+    int selectedIndex = 0;
+    const float* pricePtr = books[selectedIndex].getPricePtr();
+    cout << "Price of Book " << (selectedIndex + 1) << " (via pointer): " << *pricePtr << endl;
+    int updatedCopies;
+    cout << "\nEnter updated number of copies for Book " << (selectedIndex + 1) << ": ";
+    cin >> updatedCopies;
+    books[selectedIndex].updateCopies(updatedCopies);
+    cout << "Updated details for Book " << (selectedIndex + 1) << ":\n";
+    books[selectedIndex].displayDetails();
+    cout << "\nBook " << (selectedIndex + 1) << " Title Length: "
+         << books[selectedIndex].getTitleLength() << " characters\n";
+    LibraryBook copiedBook(books[selectedIndex]);
+    cout << "\n--- Copied Book Record (Copy Constructor) ---\n";
+    copiedBook.displayDetails();
+    cout << "\nTotal Number of Book Records: " << LibraryBook::getTotalBookRecords() << endl;
+    return 0;
+}
